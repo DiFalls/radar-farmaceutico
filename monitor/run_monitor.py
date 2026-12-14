@@ -4,8 +4,8 @@ from urllib.parse import quote_plus
 import feedparser, requests
 
 SUPABASE_URL=os.environ["SUPABASE_URL"].rstrip("/")
-KEY=os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-HEAD={"apikey":KEY,"Authorization":f"Bearer {KEY}","Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}
+KEY=os.environ["SUPABASE_SECRET_KEY"]
+HEAD={"apikey":KEY,"Content-Type":"application/json","Prefer":"resolution=merge-duplicates,return=minimal"}
 QUERIES=json.load(open("config/search_queries.json",encoding="utf-8"))["queries"]
 TERMS=["farmac","farmácia","farmaceut","residência","concurso","edital","bolsa","pesquisa","assuntos regulatórios","qualidade","hospital","docência"]
 def classify(text):
@@ -20,7 +20,7 @@ def classify(text):
  if any(x in t for x in ["remoto","híbrido","home office"]): return "remote_work"
  return "other"
 def clean(s):
- return re.sub(r"\s+"," ",html.unescape(re.sub("<[^>]+>"," ",s or ""))).strip()
+ return re.sub(r"\\s+"," ",html.unescape(re.sub("<[^>]+>"," ",s or ""))).strip()
 def score(title,summary,link):
  t=(title+" "+summary).lower()
  points=25
@@ -52,5 +52,5 @@ for item in records:
 print(f"Feeds checked: {len(QUERIES)}; unique candidates processed: {len(records)}; upserts: {new}")
 token=os.getenv("TELEGRAM_BOT_TOKEN"); chat=os.getenv("TELEGRAM_CHAT_ID")
 if token and chat and records:
- msg="💊 Radar Farmacêutico\n"+str(len(records))+" novos/atualizados candidatos encontrados. Consulte o banco/painel e confirme cada edital na fonte oficial."
+ msg="💊 Radar Farmacêutico\\n"+str(len(records))+" novos/atualizados candidatos encontrados. Consulte o banco/painel e confirme cada edital na fonte oficial."
  requests.post(f"https://api.telegram.org/bot{token}/sendMessage",json={"chat_id":chat,"text":msg},timeout=20)
