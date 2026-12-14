@@ -68,20 +68,20 @@ def classify(text: str) -> str:
 def extract_salary(text: str):
     lowered = text.casefold()
     if not re.search(r"r\$|salário|remuneração|vencimento|bolsa de|por mês|mensais", lowered):
-        return None
-    match = MONEY_RE.search(text)
-    if not match:
-        return None
-    raw = match.group(1).replace(".", "").replace(",", ".")
-    try:
-        value = float(raw)
-    except ValueError:
-        return None
-    # Ignore values that look like dates, IDs or hourly rates.
-    if value < 300 or value > 100000:
-        return None
-    return value
-
+        return None, None
+    values = []
+    for match in MONEY_RE.finditer(text):
+        raw = match.group(1).replace(".", "").replace(",", ".")
+        try:
+            value = float(raw)
+        except ValueError:
+            continue
+        # Ignore values that look like dates, IDs or hourly rates.
+        if 300 <= value <= 100000:
+            values.append(value)
+    if not values:
+        return None, None
+    return min(values), max(values)
 
 def extract_schedule(text: str):
     match = re.search(r"(12\s*[xX/]\s*36|\d{1,2}\s*(?:horas?)\s*(?:diárias|por dia|/dia)|\d{1,2}\s*h(?:oras?)?\s*/\s*semana)", text, re.I)
@@ -207,7 +207,7 @@ def build_candidate(entry, query_name: str):
         "work_state": state,
         "salary_min": salary_min,
         "salary_max": salary_max,
-        "salary_period": "monthly" if salary is not None else None,
+        "salary_period": "monthly" if salary_min is not None else None,
         "salary_informed": salary_min is not None,
         "schedule": schedule,
         "schedule_informed": schedule is not None,
