@@ -1,0 +1,70 @@
+{
+  "language": "pt-BR",
+  "country": "BR",
+  "queries": [
+    {
+      "name": "Concursos farmacêutico e graduação em Farmácia",
+      "query": "(farmacêutico OR farmacêutica OR \"graduação em Farmácia\") (concurso OR edital OR seleção pública OR processo seletivo)"
+    },
+    {
+      "name": "Cargos que aceitam Farmácia em saúde pública",
+      "query": "(Farmácia OR farmacêutico) (secretaria de saúde OR Ministério da Saúde OR prefeitura OR estado) (edital OR seleção OR concurso)"
+    },
+    {
+      "name": "Residências multiprofissionais",
+      "query": "(farmácia OR farmacêutico) (residência multiprofissional OR residência em saúde OR especialização) edital"
+    },
+    {
+      "name": "Pesquisa científica e bolsas",
+      "query": "(Farmácia OR farmacêutico OR farmacêutica) (bolsa OR pesquisador OR pesquisa OR pós-graduação OR projeto)"
+    },
+    {
+      "name": "Indústria farmacêutica",
+      "query": "(farmacêutico OR Farmácia) (assuntos regulatórios OR garantia da qualidade OR controle de qualidade OR P&D OR desenvolvimento) vaga"
+    },
+    {
+      "name": "Farmácia clínica e hospitalar",
+      "query": "(farmacêutico OR Farmácia) (hospital OR farmácia clínica OR assistência farmacêutica OR análises clínicas) vaga"
+    },
+    {
+      "name": "Docência e ensino",
+      "query": "(Farmácia OR farmacêutico) (professor OR docência OR docente OR concurso professor)"
+    },
+    {
+      "name": "Trabalho remoto e híbrido",
+      "query": "(farmacêutico OR Farmácia) (remoto OR híbrido OR home office) (assuntos regulatórios OR documentação OR qualidade OR analista)"
+    },
+    {
+      "name": "Vagas no LinkedIn",
+      "query": "site:linkedin.com/jobs (farmacêutico OR Farmácia OR \"assuntos regulatórios\") Brasil"
+    },
+    {
+      "name": "Vagas na Gupy",
+      "query": "site: portal.gupy.io (farmacêutico OR Farmácia OR hospital OR qualidade)"
+    },
+    {
+      "name": "Vagas no Indeed e InfoJobs",
+      "query": "(site:br.indeed.com OR site:infojobs.com.br) (farmacêutico OR Farmácia) vaga"
+    },
+    {
+      "name": "Jooble e Glassdoor",
+      "query": "(site:br.jooble.org OR site:glassdoor.com.br) (farmacêutico OR Farmácia) emprego"
+    },
+    {
+      "name": "Panorama Farmacêutico",
+      "query": "site:panoramafarmaceutico.com.br (concurso OR vaga OR emprego OR seleção) farmacêutico"
+    },
+    {
+      "name": "PCI Concursos",
+      "query": "site:pciconcursos.com.br farmacêutico concurso edital"
+    },
+    {
+      "name": "CFF e CRF",
+      "query": "(site:cff.org.br OR site:crfce.org.br OR site:fenafar.org.br) (concurso OR seleção OR oportunidade OR emprego) farmacêutico"
+    },
+    {
+      "name": "Fiocruz, Ebserh, CAPES e CNPq",
+      "query": "(site:fiocruz.br OR site:gov.br/ebserh OR site:gov.br/capes OR site:gov.br/cnpq) (Farmácia OR farmacêutico) (edital OR bolsa OR seleção OR concurso)"
+    }
+  ]
+}
