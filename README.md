@@ -65,7 +65,7 @@ Acesse: https://rtvcmrkbcjaihxhpaqqb.supabase.co/functions/v1/radar-dashboard
 3. Abra o painel, crie sua conta e confirme o e-mail se a confirmação estiver habilitada.
 4. O painel permite consultar oportunidades, registrar interesse, atualizar candidaturas e visualizar compromissos.
 
-Quando uma oportunidade sem prazo oficial for adicionada ao acompanhamento, o painel cria um prazo pessoal de 7 dias, identificado como prazo pessoal — não oficial.
+Ao acompanhar uma oportunidade, o painel cria um compromisso com o prazo oficial de inscrição, quando disponível. Se não houver prazo informado, cria um prazo pessoal de 7 dias, claramente identificado como não oficial.
 
 ## Execução
 
