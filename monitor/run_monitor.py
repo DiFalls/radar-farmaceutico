@@ -408,14 +408,17 @@ def main():
         f"Já existentes: {counts['existing']} | Erros: {counts['errors']}\n\n"
         + ("\n\n".join(notifications[:40]) if notifications else "Nenhuma nova oportunidade nesta execução.")
     )
-    try:
-        if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID and (notifications or counts["errors"]):
+    if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+        try:
             telegram_send(summary[:3900])
             sent = len(notifications)
-        if all((SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, EMAIL_TO)):
+        except Exception as exc:
+            print(f"telegram_error: {exc}", file=sys.stderr)
+    if all((SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, EMAIL_TO)):
+        try:
             email_send("Radar Farmacêutico — relatório diário", summary)
-    except Exception as exc:
-        print(f"notification_error: {exc}", file=sys.stderr)
+        except Exception as exc:
+            print(f"email_error: {exc}", file=sys.stderr)
     if not configured_channels():
         print("Telegram e e-mail não configurados; notificações desativadas.")
     reminders = deliver_due_reminders()
