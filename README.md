@@ -8,7 +8,7 @@ Agente de monitoramento de concursos, seleções públicas, residências, bolsas
 - **Supabase Free:** PostgreSQL para oportunidades, histórico e compromissos.
 - **Google News RSS:** descoberta inicial de notícias e publicações sem chave de API.
 - **Telegram Bot API:** canal opcional de notificação no celular.
-- **Painel web:** será adicionado em etapa posterior.
+- **Painel web:** Supabase Edge Function (login por e-mail e senha), hospedada no próprio projeto.
 
 > Não cadastrar cartão, não ativar serviços pagos e não habilitar upgrades automáticos. Planos gratuitos têm limites e podem mudar.
 
@@ -37,14 +37,35 @@ Em **Settings → Secrets and variables → Actions → Repository secrets**, ca
 | `SUPABASE_URL` | URL do projeto Supabase |
 | `SUPABASE_SECRET_KEY` | Chave secreta de servidor `sb_secret_...` |
 
-Notificação opcional pelo Telegram:
+Notificação no celular pelo Telegram:
 
 | Secret | Valor |
 |---|---|
 | `TELEGRAM_BOT_TOKEN` | Token criado no BotFather |
 | `TELEGRAM_CHAT_ID` | ID do chat autorizado |
 
+Notificação por e-mail (opcional, via SMTP gratuito do seu provedor):
+
+| Secret | Valor |
+|---|---|
+| `SMTP_HOST` | Ex.: `smtp.gmail.com` |
+| `SMTP_PORT` | `465` (SSL) ou `587` (STARTTLS) |
+| `SMTP_USERNAME` | Seu endereço de e-mail |
+| `SMTP_PASSWORD` | Senha de aplicativo SMTP, nunca sua senha normal |
+| `EMAIL_TO` | E-mail que receberá os relatórios |
+
 **Nunca** use a chave secreta no frontend, em commits, screenshots ou mensagens. Ela ignora RLS e deve existir somente como GitHub Actions Secret. O monitor envia essa chave no cabeçalho `apikey`, sem colocá-la no código.
+
+## Painel web
+
+Acesse: https://rtvcmrkbcjaihxhpaqqb.supabase.co/functions/v1/radar-dashboard
+
+1. No Supabase, abra **Authentication → URL Configuration**.
+2. Defina a URL acima como Site URL e adicione-a também em Redirect URLs.
+3. Abra o painel, crie sua conta e confirme o e-mail se a confirmação estiver habilitada.
+4. O painel permite consultar oportunidades, registrar interesse, atualizar candidaturas e visualizar compromissos.
+
+Quando uma oportunidade sem prazo oficial for adicionada ao acompanhamento, o painel cria um prazo pessoal de 7 dias, identificado como prazo pessoal — não oficial.
 
 ## Execução
 
@@ -56,4 +77,4 @@ Agendamentos do GitHub Actions podem atrasar em períodos de alta demanda; o cro
 
 A primeira versão usa Google News RSS para descoberta, classifica por regras, remove duplicatas e grava candidatos no Supabase. É uma camada inicial automatizada, não um modelo generativo autônomo. Os registros devem ser conferidos no edital ou anúncio oficial.
 
-O painel autenticado, o cadastro de candidaturas, os lembretes efetivos e o relatório por e-mail ainda precisam ser implementados e testados.
+O coletor e os lembretes automáticos estão implementados. As notificações só serão entregues depois que os respectivos secrets do Telegram e/ou SMTP forem configurados. O painel está publicado como Edge Function e requer configuração da URL de autenticação antes do primeiro cadastro.
