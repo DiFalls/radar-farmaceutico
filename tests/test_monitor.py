@@ -22,6 +22,7 @@ class MonitorRulesTests(unittest.TestCase):
     def test_salary_range_uses_minimum_for_filtering(self):
         self.assertEqual(extract_salary("Salário: R$ 2.500,00 a R$ 3.200,00"), (2500.0, 3200.0))
         self.assertEqual(extract_salary("Salário não informado"), (None, None))
+        self.assertEqual(extract_salary("Salário não informado; inscrições até 15/12/2026"), (None, None))
 
     def test_12x36_threshold_is_inclusive(self):
         self.assertTrue(meets_known_filters("clinical_pharmacy", "onsite", "CE", 2000, "12X36"))
