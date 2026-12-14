@@ -25,7 +25,7 @@ SECRET = os.environ["SUPABASE_SECRET_KEY"]
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
 SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
-SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
+SMTP_PORT = int(os.getenv("SMTP_PORT") or "465")
 SMTP_USERNAME = os.getenv("SMTP_USERNAME", "").strip()
 SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").strip()
 EMAIL_TO = os.getenv("EMAIL_TO", "").strip()
@@ -403,10 +403,10 @@ def main():
     counts, notifications = collect_opportunities()
     sent = 0
     summary = (
-        "💊 Radar Farmacêutico\\n"
+        "💊 Radar Farmacêutico\n"
         f"Novas: {counts['new']} | Atualizadas: {counts['updated']} | "
-        f"Já existentes: {counts['existing']} | Erros: {counts['errors']}\\n\\n"
-        + ("\\n\\n".join(notifications[:40]) if notifications else "Nenhuma nova oportunidade nesta execução.")
+        f"Já existentes: {counts['existing']} | Erros: {counts['errors']}\n\n"
+        + ("\n\n".join(notifications[:40]) if notifications else "Nenhuma nova oportunidade nesta execução.")
     )
     try:
         if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID and (notifications or counts["errors"]):
