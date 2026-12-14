@@ -51,7 +51,8 @@ CATEGORY_TERMS = {
     "remote_work": ("remoto", "híbrido", "home office", "teletrabalho"),
 }
 DATE_RE = re.compile(r"(?:inscriç(?:ão|ões).{0,35}?(?:até|encerra(?:m)? em|prazo até)|(?:até|prazo final).{0,25}?inscriç(?:ão|ões))[^0-9]{0,12}(\d{1,2}[/-]\d{1,2}[/-]\d{2,4})", re.I)
-MONEY_RE = re.compile(r"(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)\s*(?:reais)?", re.I)
+MONEY_RE = re.compile(r"R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)", re.I)
+SALARY_CONTEXT_RE = re.compile(r"(?:salário|remuneração|vencimento|bolsa)\s*(?:bruto|mensal)?\s*(?:de|:|no valor de)?\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})?|\d+(?:,\d{2})?)", re.I)
 
 
 def clean(value: str) -> str:
@@ -76,14 +77,16 @@ def extract_salary(text: str):
     lowered = text.casefold()
     if not re.search(r"r\$|salário|remuneração|vencimento|bolsa de|por mês|mensais", lowered):
         return None, None
+    matches = list(MONEY_RE.finditer(text))
+    if not matches:
+        matches = list(SALARY_CONTEXT_RE.finditer(text))
     values = []
-    for match in MONEY_RE.finditer(text):
+    for match in matches:
         raw = match.group(1).replace(".", "").replace(",", ".")
         try:
             value = float(raw)
         except ValueError:
             continue
-        # Ignore values that look like dates, IDs or hourly rates.
         if 300 <= value <= 100000:
             values.append(value)
     if not values:
