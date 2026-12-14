@@ -10,7 +10,9 @@ import html
 import json
 import os
 import re
+import smtplib
 import sys
+from email.message import EmailMessage
 import time
 from datetime import datetime, timezone
 from urllib.parse import quote_plus, urlsplit, urlunsplit
@@ -22,6 +24,11 @@ BASE_URL = os.environ["SUPABASE_URL"].rstrip("/")
 SECRET = os.environ["SUPABASE_SECRET_KEY"]
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "").strip()
+SMTP_HOST = os.getenv("SMTP_HOST", "").strip()
+SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
+SMTP_USERNAME = os.getenv("SMTP_USERNAME", "").strip()
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "").strip()
+EMAIL_TO = os.getenv("EMAIL_TO", "").strip()
 HEADERS = {
     "apikey": SECRET,
     "Authorization": f"Bearer {SECRET}",
@@ -182,6 +189,37 @@ def telegram_send(text: str) -> bool:
     return True
 
 
+def email_send(subject: str, body: str) -> bool:
+    if not all((SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, EMAIL_TO)):
+        return False
+    message = EmailMessage()
+    message["Subject"] = subject
+    message["From"] = SMTP_USERNAME
+    message["To"] = EMAIL_TO
+    message.set_content(body)
+    if SMTP_PORT == 465:
+        with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, timeout=25) as server:
+            server.login(SMTP_USERNAME, SMTP_PASSWORD)
+            server.send_message(message)
+    else:
+        with smtplib.SMTP(SMTP_HOST, SMTP_PORT, timeout=25) as server:
+            server.ehlo()
+            server.starttls()
+            server.ehlo()
+            server.login(SMTP_USERNAME, SMTP_PASSWORD)
+            server.send_message(message)
+    return True
+
+
+def configured_channels() -> list[str]:
+    channels = []
+    if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+        channels.append("telegram")
+    if all((SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, EMAIL_TO)):
+        channels.append("email")
+    return channels
+
+
 def build_candidate(entry, query_name: str):
     title = clean(entry.get("title", ""))
     link = canonical_url(entry.get("link", ""))
@@ -322,8 +360,8 @@ def collect_opportunities():
 
 
 def deliver_due_reminders():
-    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
-        print("Telegram não configurado; lembretes permanecem pendentes.")
+    if not configured_channels():
+        print("Nenhum canal de notificação configurado; lembretes permanecem pendentes.")
         return 0
     response = supabase("GET", "reminders", params={
         "select": "id,lead_days,scheduled_for,deadlines(title,due_at,source_url)",
@@ -342,7 +380,15 @@ def deliver_due_reminders():
             f"{deadline.get('source_url') or ''}"
         )
         try:
-            telegram_send(message)
+            delivered = []
+            if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
+                telegram_send(message)
+                delivered.append("telegram")
+            if all((SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, EMAIL_TO)):
+                email_send("Radar Farmacêutico — lembrete", message)
+                delivered.append("email")
+            if not delivered:
+                continue
             supabase("PATCH", f"reminders?id=eq.{reminder['id']}", json={
                 "status": "sent", "sent_at": NOW.isoformat()
             })
@@ -356,18 +402,29 @@ def deliver_due_reminders():
 def main():
     counts, notifications = collect_opportunities()
     sent = 0
-    if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
-        for start in range(0, len(notifications), 8):
-            telegram_send("💊 Radar Farmacêutico\n\n" + "\n\n".join(notifications[start:start + 8]))
-            sent += len(notifications[start:start + 8])
-    else:
-        print("Telegram não configurado; nenhuma notificação móvel foi enviada.")
+    summary = (
+        "💊 Radar Farmacêutico\\n"
+        f"Novas: {counts['new']} | Atualizadas: {counts['updated']} | "
+        f"Já existentes: {counts['existing']} | Erros: {counts['errors']}\\n\\n"
+        + ("\\n\\n".join(notifications[:40]) if notifications else "Nenhuma nova oportunidade nesta execução.")
+    )
+    try:
+        if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID and (notifications or counts["errors"]):
+            telegram_send(summary[:3900])
+            sent = len(notifications)
+        if all((SMTP_HOST, SMTP_USERNAME, SMTP_PASSWORD, EMAIL_TO)):
+            email_send("Radar Farmacêutico — relatório diário", summary)
+    except Exception as exc:
+        print(f"notification_error: {exc}", file=sys.stderr)
+    if not configured_channels():
+        print("Telegram e e-mail não configurados; notificações desativadas.")
     reminders = deliver_due_reminders()
     print(json.dumps({
         "checked_queries": len(QUERIES),
         "opportunities": counts,
         "telegram_notifications": sent,
         "reminders_sent": reminders,
+        "configured_channels": configured_channels(),
         "timestamp": NOW.isoformat(),
     }, ensure_ascii=False))
     if counts["errors"] and counts["new"] == 0 and counts["updated"] == 0 and counts["existing"] == 0:
