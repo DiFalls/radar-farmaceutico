@@ -40,7 +40,7 @@
     },
     {
       "name": "Vagas na Gupy",
-      "query": "site: portal.gupy.io (farmacêutico OR Farmácia OR hospital OR qualidade)"
+      "query": "site:portal.gupy.io (farmacêutico OR Farmácia OR hospital OR qualidade)"
     },
     {
       "name": "Vagas no Indeed e InfoJobs",
