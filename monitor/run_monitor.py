@@ -192,23 +192,23 @@ def build_candidate(entry, query_name: str):
     category = classify(combined)
     modality = extract_modality(combined)
     state = extract_location(combined)
-    salary = extract_salary(combined)
+    salary_min, salary_max = extract_salary(combined)
     schedule = extract_schedule(combined)
-    if not meets_known_filters(category, modality, state, salary, schedule):
+    if not meets_known_filters(category, modality, state, salary_min, schedule):
         return None
     deadline = extract_deadline(combined)
     fingerprint = hashlib.sha256(link.encode("utf-8")).hexdigest()
-    score, breakdown = score_candidate(category, title, summary, modality, state, salary, deadline)
+    score, breakdown = score_candidate(category, title, summary, modality, state, salary_min, deadline)
     record = {
         "title": title[:500],
         "description": summary[:4000],
         "category": category,
         "work_modality": modality,
         "work_state": state,
-        "salary_min": salary,
-        "salary_max": salary,
+        "salary_min": salary_min,
+        "salary_max": salary_max,
         "salary_period": "monthly" if salary is not None else None,
-        "salary_informed": salary is not None,
+        "salary_informed": salary_min is not None,
         "schedule": schedule,
         "schedule_informed": schedule is not None,
         "registration_deadline": deadline,
