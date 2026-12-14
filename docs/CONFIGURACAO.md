@@ -17,4 +17,4 @@ Para Gmail, use smtp.gmail.com, porta 465 e uma senha de app. Não use a senha n
 - Nunca publique `SUPABASE_SECRET_KEY`, tokens ou senhas.
 - O painel usa apenas a chave publicável do Supabase; a chave secreta fica no GitHub Actions.
 - Não habilite upgrades ou cobrança automática.
-- O repositório é privado; GitHub Free inclui uma franquia mensal de Actions, sujeita aos limites do plano.
+- O repositório é público; os runners padrão do GitHub Actions são gratuitos para repositórios públicos, sujeitos aos limites e políticas do GitHub.
