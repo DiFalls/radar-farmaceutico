@@ -226,6 +226,32 @@ def build_candidate(entry, query_name: str):
     return record
 
 
+SOURCE_CACHE = {}
+
+def get_source_id(query_name: str):
+    if query_name in SOURCE_CACHE:
+        return SOURCE_CACHE[query_name]
+    name = f"Google News RSS — {query_name}"[:200]
+    existing = supabase("GET", "sources", params={
+        "select": "id", "name": f"eq.{name}", "limit": "1"
+    }).json()
+    if existing:
+        source_id = existing[0]["id"]
+    else:
+        created = supabase("POST", "sources", headers={
+            "Prefer": "return=representation"
+        }, json={
+            "name": name,
+            "base_url": "https://news.google.com/",
+            "source_type": "news",
+            "active": True,
+            "monitoring_notes": "Fonte de descoberta RSS; confirmar cada oportunidade na publicação original."
+        }).json()
+        source_id = created[0]["id"]
+    SOURCE_CACHE[query_name] = source_id
+    return source_id
+
+
 def sync_opportunity(record: dict):
     fingerprint = record["fingerprint"]
     existing_response = supabase("GET", "opportunities", params={
@@ -279,6 +305,7 @@ def collect_opportunities():
                     if record["fingerprint"] in seen:
                         continue
                     seen.add(record["fingerprint"])
+                    record["source_id"] = get_source_id(query["name"])
                     state, saved = sync_opportunity(record)
                     counts[state] = counts.get(state, 0) + 1
                     if state in ("new", "updated") and saved:
